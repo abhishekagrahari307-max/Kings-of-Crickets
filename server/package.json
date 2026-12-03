@@ -1,0 +1,32 @@
+{
+  "name": "kings-of-cricket-server",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Kings of Cricket Phase 2 authoritative game server (HTTP + WebSocket)",
+  "main": "dist/src/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/src/index.js",
+    "dev": "tsc -p tsconfig.json && node dist/src/index.js",
+    "migrate": "tsc -p tsconfig.json && node dist/src/db/migrate.js",
+    "seed:sql": "node scripts/make_seed_sql.js > migrations/002_seed_catalog.sql",
+    "test": "tsc -p tsconfig.json && node --test --test-concurrency=1 dist/tests/*.test.js",
+    "start:local": "node --env-file=.env dist/src/index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "pg": "^8.23.1",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.17.10",
+    "@types/pg": "^8.11.10",
+    "@types/ws": "^8.5.13",
+    "embedded-postgres": "^17.2.0-beta.15",
+    "typescript": "^5.7.2"
+  }
+}
