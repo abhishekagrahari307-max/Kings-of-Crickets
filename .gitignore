@@ -1,0 +1,26 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+.vercel/
+
+# Unity-generated caches and local build outputs
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uilds/
+[Ll]ogs/
+UserSettings/
+.vs/
+*.csproj.user
+*.keystore
+*.jks
+# Standalone C# validation output
+bin/
+obj/
+
+.cache/
+exports/

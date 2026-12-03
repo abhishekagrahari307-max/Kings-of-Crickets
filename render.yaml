@@ -1,0 +1,25 @@
+# Stateful WebSocket server: keep this as a single instance.
+# Deploy this working branch; main currently contains the uploaded ZIP only.
+services:
+  - type: web
+    name: kings-of-cricket-server
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: arena/4cc8dde5-kings-of-crickets
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: ./server
+    healthCheckPath: /v1/health
+    autoDeploy: false
+    numInstances: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: DB_SCHEMA
+        value: koc_p2
+      - key: PG_POOL_MAX
+        value: "5"
+      - key: CORS_ORIGINS
+        value: https://kingsofcricket.vercel.app
