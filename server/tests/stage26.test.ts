@@ -255,3 +255,73 @@ test("season reset: rewards by final league for ranked players only, soft RP res
   assert.ok(league.top.length > 0 && league.top[0].rank === 1);
   listener.close();
 });
+
+test("WS ABANDON: quick match ends without rewards and repeats never pay", async () => {
+  const token = S.user({ username: "quitquick", coins: 1500 });
+  const bot = await new Bot(S, token, "quit-quick", false).connect();
+  try {
+    bot.send({ type: "JOIN_MATCH", mode: "quick", overs: 2 });
+    await bot.wait(m => m.type === "MATCH_STARTED");
+    bot.send({ type: "ABANDON" });
+    const end = await bot.wait(m => m.type === "MATCH_END");
+    assert.equal(end.abandonedBy, 1);
+    assert.deepEqual(end.rewards, {});
+    assert.equal((await wallet(token)).coins, 1500);
+    bot.send({ type: "ABANDON" });
+    bot.send({ type: "PING", t: 1234567 });
+    await bot.wait(m => m.type === "PONG" && m.t === 1234567);
+    assert.equal((await wallet(token)).coins, 1500);
+    const status = await S.db.query("select status from matches where id = $1", [end.matchId]);
+    assert.equal(status.rows[0].status, "abandoned");
+  } finally { bot.close(); }
+});
+
+test("WS ABANDON: cup round eliminates immediately and next cup can start", async () => {
+  const token = S.user({ username: "quitcup", coins: 1500 });
+  assert.equal((await S.api("POST", "/v1/cup/start", token)).status, 201);
+  const bot = await new Bot(S, token, "quit-cup", false).connect();
+  try {
+    bot.send({ type: "JOIN_MATCH", mode: "cup" });
+    await bot.wait(m => m.type === "MATCH_STARTED");
+    bot.send({ type: "ABANDON" });
+    await bot.wait(m => m.type === "MATCH_END");
+    assert.equal((await S.api("GET", "/v1/cup", token)).body.cup.status, "eliminated");
+    assert.equal((await wallet(token)).coins, 1500);
+    assert.equal((await S.api("POST", "/v1/cup/start", token)).status, 201);
+  } finally { bot.close(); }
+});
+
+test("WS ABANDON: waiting private room closes safely without an innings or rewards", async () => {
+  const token = S.user({ username: "quitwaiting", coins: 1500 });
+  const bot = await new Bot(S, token, "quit-waiting", false).connect();
+  try {
+    bot.send({ type: "JOIN_MATCH", mode: "private", roomCode: "QUITWAIT", overs: 2 });
+    await bot.wait(m => m.type === "WAITING_FOR_OPPONENT");
+    bot.send({ type: "ABANDON" });
+    const end = await bot.wait(m => m.type === "MATCH_END");
+    assert.deepEqual(end.rewards, {});
+    assert.equal((await wallet(token)).coins, 1500);
+  } finally { bot.close(); }
+});
+
+test("WS timing guide survives reconnect with canonical snapshot", async () => {
+  const token = S.user({ username: "timingguide" });
+  const bot = await new Bot(S, token, "timing-guide", false).connect();
+  let resumed: Bot | undefined;
+  try {
+    bot.send({ type: "JOIN_MATCH", mode: "practice", overs: 1 });
+    await bot.wait(m => m.type === "MATCH_STARTED");
+    const ball = await bot.wait(m => m.type === "BALL_RELEASED");
+    assert.equal(ball.timingWindows.vearly, .64);
+    assert.equal(ball.timingWindows.early, .77);
+    assert.ok(ball.timingWindows.perfectStart < ball.timingWindows.perfectEnd);
+    bot.close();
+    resumed = await new Bot(S, token, "timing-resumed", false).connect();
+    resumed.send({ type: "RESUME" });
+    const state = await resumed.wait(m => m.type === "RESUMED");
+    assert.equal(state.snapshot.batSide, 1);
+    if (state.ball) assert.equal(state.ball.timingWindows.vearly, .64);
+    resumed.send({ type: "ABANDON" });
+    await resumed.wait(m => m.type === "MATCH_END");
+  } finally { bot.close(); resumed?.close(); }
+});

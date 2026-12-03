@@ -171,7 +171,7 @@ export class MatchRoom {
     this.ball = { d, field, releasedAt: Date.now(), durationMs, bowlerSide, resolved: false };
     this.phase = "in_flight";
     const seqAtRelease = this.seq;
-    this.broadcast({ type: "BALL_RELEASED", seq: this.seq, durationMs, delivery: { line: d.line, length: d.length, pace: d.pace, variation: d.variation, extra: d.extra ?? null }, field });
+    this.broadcast({ type: "BALL_RELEASED", seq: this.seq, durationMs, timingWindows: R.timingWindows(this.engine.context(field)), delivery: { line: d.line, length: d.length, pace: d.pace, variation: d.variation, extra: d.extra ?? null }, field });
     const batter = this.seats[this.engine.batSide - 1];
     const guard = (fn: () => Promise<void> | void) => () => this.run(() => { if (this.ball && !this.ball.resolved && this.seq === seqAtRelease) return fn(); });
 
@@ -234,6 +234,15 @@ export class MatchRoom {
     });
   }
 
+  /** Explicit, serialized abandon; unlike a network drop it cannot be undone by reconnecting. */
+  abandon(userId: string) {
+    return this.run(async () => {
+      const seat = this.seatOf(userId);
+      if (!seat || this.phase === "ended") return;
+      await this.finish(this.vsAI || !this.engine ? null : seat.side === 1 ? 2 : 1, seat.side);
+    });
+  }
+
   // ---------------- connection lifecycle ----------------
   disconnected(userId: string) {
     const s = this.seatOf(userId); if (!s) return;
@@ -250,8 +259,8 @@ export class MatchRoom {
   resume(userId: string, send: (m: object) => void) {
     const s = this.seatOf(userId); if (!s) return false;
     s.connected = true; s.send = send;
-    send({ type: "RESUMED", matchId: this.id, you: s.side, phase: this.phase, snapshot: this.engine?.snapshot(),
-      ball: this.ball ? { delivery: { ...this.ball.d, quality: undefined }, durationMs: this.ball.durationMs, elapsedMs: Date.now() - this.ball.releasedAt } : null });
+    send({ type: "RESUMED", matchId: this.id, you: s.side, mode: this.opts.mode, stadium: this.opts.stadium, overs: this.opts.overs, phase: this.phase, snapshot: this.engine?.snapshot(),
+      ball: this.ball ? { delivery: { ...this.ball.d, quality: undefined }, durationMs: this.ball.durationMs, timingWindows: R.timingWindows(this.engine.context(this.ball.field)), elapsedMs: Date.now() - this.ball.releasedAt } : null });
     this.broadcast({ type: "OPPONENT_RECONNECTED", side: s.side });
     return true;
   }

@@ -87,6 +87,10 @@ export class WsGateway implements Notifier {
           case "RTT": room?.onPing(userId, Number(msg.rttMs)); return;
           case "BOWL_ACTION": if (!room || msg.matchId !== room.id) return this.send(ws, { type: "ERROR", code: "no_active_match" }); return await room.onBowl(userId, msg);
           case "BAT_ACTION": if (!room || msg.matchId !== room.id) return this.send(ws, { type: "ERROR", code: "no_active_match" }); return await room.onBat(userId, msg);
+          case "ABANDON":
+            if (room) await room.abandon(userId);
+            else this.send(ws, { type: "ERROR", code: "no_active_match" });
+            return;
           case "LEAVE": if (room && room.phase === "ended") this.byUser.delete(userId); return;
           default: return this.send(ws, { type: "ERROR", code: "unknown_type" });
         }

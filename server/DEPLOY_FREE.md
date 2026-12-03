@@ -2,7 +2,7 @@
 
 ## What is included
 
-This checkout includes the extracted Node/TypeScript backend, Dockerfile and migrations 001–003. It does **not** include the Unity client, APK or parity reference vectors. Phase 1 on Vercel is not redeployed by this setup.
+This checkout includes the extracted Node/TypeScript backend, Dockerfile and migrations 001–003. The Unity client and parity reference vectors have since been restored under `client/` and `tools/parity/`. No APK is included. Phase 1 on Vercel is not redeployed by this setup.
 
 The backend needs a persistent single process for in-memory match rooms and WebSockets. Do not deploy it as Vercel Functions or scale it to multiple instances.
 
@@ -64,7 +64,7 @@ Send the public Render service URL back to Arena for follow-up verification; do 
 
 ## 4. Unity follow-up
 
-The Unity source was not in the uploaded backend ZIP. Once available, configure its match WebSocket endpoint as `wss://YOUR-SERVICE.onrender.com/v1/ws` and the corresponding HTTPS base URL according to its actual `AppConfig.cs`/`ServerApi.cs` interfaces. Do not invent missing fields or ship service-role keys in the APK.
+The restored Unity source is configured to use `wss://kings-of-cricket-server.onrender.com/v1/ws`. REST derives its base from that setting. Deploy backend v0.3.0 before testing the new abandon flow, then follow `docs/UNITY_SETUP.md` and `docs/LAUNCH_CHECKLIST.md`. Never ship service-role keys in the APK.
 
 ## Free hosting limitations
 
@@ -82,4 +82,4 @@ npm test
 npm audit --omit=dev
 ```
 
-Integration tests use disposable embedded PostgreSQL and a fake Phase 1 service, not your live database. Three parity tests skip when the separate reference vectors are missing. Local checks are not a live deployment or a Unity APK validation.
+Integration tests use disposable embedded PostgreSQL and a fake Phase 1 service, not your live database. The restored reference vectors allow all parity tests to run. Local checks are not a live deployment or a Unity APK validation.

@@ -54,7 +54,7 @@ export function createApp(cfg: Config, db: Pool, opts: { fetchImpl?: typeof fetc
   app.get("/v1/config", async (_req, res) => {
     const tours = (await db.query("select id, city, team, short, unlock, fee, reward, overs, ai, colors from tours order by sort")).rows;
     res.json({
-      game: "Kings of Cricket", serverVersion: "0.2.0", ruleset: cfg.rulesetVersion, dataVersion: (gamedata as any).version,
+      game: "Kings of Cricket", serverVersion: "0.3.0", ruleset: cfg.rulesetVersion, dataVersion: (gamedata as any).version,
       minClientVersion: "2.1.0", wsPath: "/v1/ws", serverTime: Date.now(),
       formats: [{ id: "f2", overs: 2 }, { id: "f5", overs: 5 }, { id: "f10", overs: 10 }, { id: "t10", overs: 10 }, { id: "t20", overs: 20 }, { id: "odi", overs: 50 }],
       timing: { autoLeaveP: R.AUTO_LEAVE_P, aiSwingP: R.AI_SWING_P },
@@ -63,7 +63,7 @@ export function createApp(cfg: Config, db: Pool, opts: { fetchImpl?: typeof fetc
       leagues: LEAGUES.map(l => ({ ...l, seasonReward: SEASON_REWARDS[l.id] })),
       ranked: RANKED, clubs: CLUB_RULES, cup: CUP,
       season: await seasons.current(),
-      features: { authoritativeMatches: true, privateRooms: true, ranked: true, clubsApi: true, clubChat: true, kingsCup: true, seasons: true },
+      features: { authoritativeMatches: true, privateRooms: true, ranked: true, clubsApi: true, clubChat: true, kingsCup: true, seasons: true, explicitAbandon: true },
     });
   });
 

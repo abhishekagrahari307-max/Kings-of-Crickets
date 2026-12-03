@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Compiles every Unity C# script against UnityEngine/UnityEditor reference assemblies (no Unity install needed).
+       Usage: dotnet build tools/unity-compile-check -p:UnityRefs=/path/to/unity/dlls -p:UnityEditorRefs=/path/to/editor/dlls -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <NoWarn>CS0649;CS0414</NoWarn>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <UnityRefs Condition="'$(UnityRefs)'==''">/tmp/uref/r/lib/netstandard2.1</UnityRefs>
+    <UnityEditorRefs Condition="'$(UnityEditorRefs)'==''">/tmp/uref/sdk/lib</UnityEditorRefs>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../client/Assets/_Project/Scripts/**/*.cs" />
+    <Compile Include="../../client/Assets/_Project/Editor/**/*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="$(UnityRefs)/UnityEngine.*.dll" Private="false" />
+    <Reference Include="$(UnityRefs)/UnityEngine.dll" Private="false" />
+    <Reference Include="$(UnityEditorRefs)/UnityEditor.dll" Private="false" />
+  </ItemGroup>
+</Project>

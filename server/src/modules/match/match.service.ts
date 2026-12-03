@@ -71,7 +71,7 @@ export class MatchService implements MatchPersistence {
     const rewards: Record<string, object> = {};
     const e = room.engine;
     await tx(this.db, async c => {
-      const status = out.abandonedBy && room.vsAI ? "abandoned" : "completed";
+      const status = out.abandonedBy && (room.vsAI || !e) ? "abandoned" : "completed";
       const result = { winnerSide: out.winnerSide, abandonedBy: out.abandonedBy ?? null, innings: e?.inn.map(i => ({ batSide: i.batSide, score: i.score, wkts: i.wkts, balls: i.balls, fours: i.fours, sixes: i.sixes })) ?? [] };
       await c.query("update matches set status = $2, result = $3, completed_at = now() where id = $1", [room.id, status, JSON.stringify(result)]);
 

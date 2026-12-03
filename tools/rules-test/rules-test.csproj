@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Runs the pure-C# rules (client/Assets/_Project/Scripts/Rules + Core/MiniJson) outside Unity
+       and checks them bit-for-bit against vectors generated from Phase 1 engine.js. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="../../client/Assets/_Project/Scripts/Rules/*.cs" />
+    <Compile Include="../../client/Assets/_Project/Scripts/Core/MiniJson.cs" />
+  </ItemGroup>
+</Project>

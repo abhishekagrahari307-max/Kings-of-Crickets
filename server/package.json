@@ -1,6 +1,6 @@
 {
   "name": "kings-of-cricket-server",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Kings of Cricket Phase 2 authoritative game server (HTTP + WebSocket)",
   "main": "dist/src/index.js",
